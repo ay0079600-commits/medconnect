@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedConnect - Healthcare Directory</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f8f8;color:#183536}
+header{background:#087f79;color:white;padding:22px 16px}
+header h1{font-size:27px}
+header p{margin-top:7px;font-size:14px}
+.container{max-width:850px;margin:auto;padding:18px}
+.search{width:100%;padding:14px;border:1px solid #cbdada;border-radius:12px;font-size:16px;margin:12px 0}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:8px 0 15px}
+.categories button{border:0;background:#dcefed;padding:11px 15px;border-radius:20px;white-space:nowrap;color:#087f79}
+.categories button.active{background:#087f79;color:white}
+h2{font-size:20px;margin:15px 0}
+.card{background:white;padding:17px;border-radius:15px;margin:12px 0;box-shadow:0 3px 12px #0000000a}
+.card h3{margin-bottom:7px}
+.type{font-size:12px;color:#087f79;font-weight:bold}
+.muted{font-size:14px;color:#637777;margin:7px 0}
+.actions{display:flex;gap:9px;margin-top:13px}
+.actions a{background:#087f79;color:white;text-decoration:none;padding:10px 13px;border-radius:8px;font-size:13px}
+form{background:white;padding:18px;border-radius:15px;margin-top:20px}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #cbdada;border-radius:9px;font-size:15px}
+.submit{width:100%;padding:13px;border:0;background:#087f79;color:white;border-radius:9px;font-size:16px;margin-top:8px}
+.note{font-size:12px;color:#687b7b;margin:15px 0;line-height:1.5}
+footer{text-align:center;padding:25px;color:#6c8080;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>✚ MedConnect</h1>
+<p>Find healthcare services near you</p>
+</header>
+
+<div class="container">
+<input class="search" id="search" placeholder="🔍 Search hospital, doctor, pharmacy..." oninput="render()">
+
+<div class="categories" id="categories">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Hospital',this)">Hospitals</button>
+<button onclick="filter('Doctor',this)">Doctors</button>
+<button onclick="filter('Pharmacy',this)">Pharmacies</button>
+<button onclick="filter('Lab',this)">Labs</button>
+<button onclick="filter('Blood Bank',this)">Blood Banks</button>
+</div>
+
+<h2>Healthcare Directory</h2>
+<div id="results"></div>
+
+<form id="providerForm">
+<h2>➕ Add a Healthcare Listing</h2>
+<p class="muted">Submit details for admin review.</p>
+<input id="name" placeholder="Hospital / Doctor / Pharmacy name" required>
+<select id="type" required>
+<option value="">Select category</option>
+<option>Hospital</option>
+<option>Doctor</option>
+<option>Pharmacy</option>
+<option>Lab</option>
+<option>Blood Bank</option>
+</select>
+<input id="area" placeholder="Area / City" required>
+<input id="phone" placeholder="Contact number" required>
+<button class="submit">Submit Listing</button>
+</form>
+
+<p class="note">
+⚠️ Demo project: sample listings are fictional and unverified. Submitted listings are saved only on this device and are not publicly published. Always verify providers before visiting. MedConnect is not an emergency service or medical advice platform. In India, emergency number: 112.
+</p>
+</div>
+
+<footer>Made with ❤️ | MedConnect</footer>
+
+<script>
+let selected="All";
+
+let listings=[
+{name:"Demo City Hospital",type:"Hospital",area:"Demo Area",phone:"0000000000"},
+{name:"Demo Health Clinic",type:"Doctor",area:"Demo Area",phone:"0000000000"},
+{name:"Demo Medical Store",type:"Pharmacy",area:"Demo Area",phone:"0000000000"},
+{name:"Demo Diagnostic Lab",type:"Lab",area:"Demo Area",phone:"0000000000"},
+{name:"Demo Blood Centre",type:"Blood Bank",area:"Demo Area",phone:"0000000000"}
+];
+
+function filter(type,btn){
+selected=type;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function render(){
+let search=document.getElementById("search").value.toLowerCase();
+let filtered=listings.filter(item=>{
+let matchesType=selected==="All"||item.type===selected;
+let matchesSearch=(item.name+" "+item.area+" "+item.type).toLowerCase().includes(search);
+return matchesType&&matchesSearch;
+});
+
+let results=document.getElementById("results");
+results.innerHTML="";
+
+if(filtered.length===0){
+results.innerHTML="<p>No listings found.</p>";
+return;
+}
+
+filtered.forEach(item=>{
+let card=document.createElement("div");
+card.className="card";
+
+let title=document.createElement("h3");
+title.textContent=item.name;
+
+let category=document.createElement("div");
+category.className="type";
+category.textContent=item.type.toUpperCase();
+
+let area=document.createElement("p");
+area.className="muted";
+area.textContent="📍 "+item.area;
+
+let phone=document.createElement("p");
+phone.className="muted";
+phone.textContent="☎ "+item.phone;
+
+let actions=document.createElement("div");
+actions.className="actions";
+
+let call=document.createElement("a");
+call.textContent="Call";
+call.href="tel:"+item.phone;
+
+let map=document.createElement("a");
+map.textContent="Directions";
+map.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(item.name+" "+item.area);
+map.target="_blank";
+
+actions.append(call,map);
+card.append(title,category,area,phone,actions);
+results.append(card);
+});
+}
+
+document.getElementById("providerForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+let item={
+name:document.getElementById("name").value.trim(),
+type:document.getElementById("type").value,
+area:document.getElementById("area").value.trim(),
+phone:document.getElementById("phone").value.trim()
+};
+
+listings.push(item);
+
+try{
+localStorage.setItem("medconnect_listings",JSON.stringify(listings));
+}catch(error){}
+
+alert("Listing added on this device! Admin verification is still required before public use.");
+this.reset();
+render();
+});
+
+try{
+let saved=JSON.parse(localStorage.getItem("medconnect_listings")||"[]");
+if(Array.isArray(saved)) listings=listings.concat(saved);
+}catch(error){}
+
+render();
+</script>
+</body>
+</html>
